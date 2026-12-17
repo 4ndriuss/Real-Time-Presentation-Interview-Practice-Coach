@@ -1,0 +1,29 @@
+# Python virtual environments
+.venv/
+venv/
+env/
+
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# OS & Editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Model caches (if downloaded locally inside repo)
+models/
+.cache/
+
+# Session exports & evaluation outputs
+exports/
+eval/results/
+*.log
+
+# Large local audio recordings (keep dataset folder tracked via .gitkeep)
+eval/dataset/*.wav
+eval/dataset/*.mp3
+eval/dataset/*.m4a

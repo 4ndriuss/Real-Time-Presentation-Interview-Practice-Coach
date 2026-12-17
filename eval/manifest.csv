@@ -1,0 +1,13 @@
+sample_id,audio_path,condition,reference
+baseline_01,eval/dataset/baseline_01.wav,Baseline,"Selamat pagi semuanya, hari ini saya akan mempresentasikan proyek akhir saya mengenai aplikasi latihan berbicara secara langsung."
+baseline_02,eval/dataset/baseline_02.wav,Baseline,Perkenalkan nama saya mahasiswa ilmu komputer yang sedang mempersiapkan diri untuk wawancara magang di bidang pengembangan perangkat lunak.
+baseline_03,eval/dataset/baseline_03.wav,Baseline,Tujuan utama sistem ini adalah membantu pembicara memantau kecepatan bicara dan mengurangi kata pengisi selama presentasi berlangsung.
+e1_fast_01,eval/dataset/e1_fast_01.wav,E1_FastSpeech,Karena waktu presentasi sangat terbatas saya akan langsung menjelaskan alur kerja sistem mulai dari pengambilan suara hingga transkripsi teks.
+e1_fast_02,eval/dataset/e1_fast_02.wav,E1_FastSpeech,Pada proyek terakhir kemarin saya bertanggung jawab merancang antarmuka pengguna sekaligus memperbaiki kendala performa sebelum tenggat waktu berakhir.
+e1_fast_03,eval/dataset/e1_fast_03.wav,E1_FastSpeech,Ketika pembicara merasa gugup biasanya tempo berbicara menjadi terlalu cepat sehingga audiens kesulitan menangkap poin penting yang disampaikan.
+e2_noise_01,eval/dataset/e2_noise_01.wav,E2_BackgroundNoise,Meskipun berada di ruangan yang cukup bising aplikasi pengenalan suara lokal ini diharapkan tetap mampu menangkap kalimat dengan jelas.
+e2_noise_02,eval/dataset/e2_noise_02.wav,E2_BackgroundNoise,Pengujian kebisingan latar belakang sangat penting dilakukan untuk mengetahui seberapa tangguh deteksi aktivitas suara terhadap gangguan sekitar.
+e2_noise_03,eval/dataset/e2_noise_03.wav,E2_BackgroundNoise,Saat berlatih di ruang diskusi kampus suara kipas angin atau percakapan orang lain sering kali memengaruhi ketepatan hasil transkripsi.
+e3_codeswitch_01,eval/dataset/e3_codeswitch_01.wav,E3_CodeSwitching,Sistem ini memakai arsitektur transformer dan quantization lokal supaya latency tetap rendah tanpa memakai external API.
+e3_codeswitch_02,eval/dataset/e3_codeswitch_02.wav,E3_CodeSwitching,Jadi sebenernya tantangan terbesar saat membangun backend aplikasi itu kayak menjaga koneksi database dan framework tetap stabil.
+e3_codeswitch_03,eval/dataset/e3_codeswitch_03.wav,E3_CodeSwitching,Untuk mengukur akurasi machine learning kita menghitung word error rate dan real time factor secara otomatis menggunakan python.

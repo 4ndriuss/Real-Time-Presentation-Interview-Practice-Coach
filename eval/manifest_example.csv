@@ -1,0 +1,5 @@
+audio_path,condition,reference
+eval/dataset/baseline_01.wav,Baseline,"selamat pagi semuanya hari ini saya akan mempresentasikan proyek akhir kami"
+eval/dataset/e1_fast_01.wav,E1_FastSpeech,"tujuan utama aplikasi ini adalah membantu mahasiswa mengatur tempo bicara saat presentasi"
+eval/dataset/e2_noise_01.wav,E2_BackgroundNoise,"sistem ini bekerja secara lokal tanpa menggunakan layanan pengenalan suara eksternal"
+eval/dataset/e3_codeswitch_01.wav,E3_CodeSwitching,"kita menggunakan machine learning dengan framework lokal agar latency tetap rendah"

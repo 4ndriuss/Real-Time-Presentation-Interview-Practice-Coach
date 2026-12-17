@@ -1,0 +1,7 @@
+user_id,major,semester,environment,ease_of_use,responsiveness,transcription_quality,usefulness,overall_satisfaction,useful_features,recognition_problems,latency_problems,usability_issues,missing_features_and_suggestions
+U1,Computer Science,5,Cukup Ramai (Kafe/Kampus),5,3,4,4,4,Filler words,Istilah bahasa inggris atau penyebutan nama,Agak sedikit lambat tapi masih cukup efficient,-,"variasi dari filler words diperbanyak, WER"
+U2,Computer Science,5,Ruangan Tenang,4,5,4,5,5,Penandaan filler words beserta WPM yang akurat.,Lebih ke display spasi yang tidak konsisten (SMP 40 -> smp40),Transkrip sangat cepat mengeluarkan output tetapi terkadang keliru dalam spasi.,"Informasi yang disajikan pada home page cukup rumit dan mungkin akan bermasalah pada orang yang awam,","+Perbaikan pada layout front-end 
++Transkrip yang perlu diasah walau sudah bagus (code-switching , etc)"
+U3,civil enginner,3,Ada Kebisingan Ringan (AC/Kipas),4,4,4,4,4,"dengan fitur tempo, saya jadi dapat mengetahui cara berbicara dengan kayak kurang cepat atau terlalu cepat",enchantment,sedikit ada jeda dari input ke dalam teks,-,noise
+U4,Teknik Pertambangan,5,Cukup Ramai (Kafe/Kampus),5,5,5,5,5,"Indikator kata berulang, sehingga tau dimana letak saya bingung saat berbicara/presentasi",-,Cukup cepat,-,Saran - menambahkan fitur dimana saat saya bingung/diam sehingga tau berapa detik saya bingung
+U5,Hukum,1,Ruangan Tenang,5,5,5,5,5,indikator tempo,bagian isan yang harusnya di tulis ihsan,cukup cepat,-,masih ada sedikit istilah yang salah

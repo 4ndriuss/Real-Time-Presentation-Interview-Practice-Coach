@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LatihBicara — Real-Time Indonesian Speaking Coach</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <div class="studio-shell">
+    <!-- Top Studio Bar -->
+    <header class="studio-bar">
+      <div class="bar-left">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/>
+              <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+              <line x1="12" y1="19" x2="12" y2="22"/>
+            </svg>
+          </span>
+          <h1 class="brand-title">LatihBicara</h1>
+        </div>
+
+        <span id="status-pill" class="status-pill" data-state="idle" role="status" aria-live="polite">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span id="status-text">Siap</span>
+        </span>
+      </div>
+
+      <div class="mode-switch" role="radiogroup" aria-label="Mode latihan">
+        <button type="button" class="mode-btn active" data-mode="Presentasi" role="radio" aria-checked="true">
+          Presentasi
+        </button>
+        <button type="button" class="mode-btn" data-mode="Wawancara" role="radio" aria-checked="false">
+          Wawancara
+        </button>
+      </div>
+
+      <div class="bar-right">
+        <label class="model-picker">
+          <span class="visually-hidden">Model ASR lokal</span>
+          <select id="model-select" aria-label="Pilih model ASR lokal"></select>
+        </label>
+
+        <button type="button" id="btn-settings" class="btn btn-ghost" aria-label="Buka pengaturan">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="4" y1="21" x2="4" y2="14"/>
+            <line x1="4" y1="10" x2="4" y2="3"/>
+            <line x1="12" y1="21" x2="12" y2="12"/>
+            <line x1="12" y1="8" x2="12" y2="3"/>
+            <line x1="20" y1="21" x2="20" y2="16"/>
+            <line x1="20" y1="12" x2="20" y2="3"/>
+            <line x1="1" y1="14" x2="7" y2="14"/>
+            <line x1="9" y1="8" x2="15" y2="8"/>
+            <line x1="17" y1="16" x2="23" y2="16"/>
+          </svg>
+          <span>Pengaturan</span>
+        </button>
+
+        <button type="button" id="btn-feedback" class="btn btn-outline">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M9 11l3 3L22 4"/>
+            <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+          </svg>
+          <span>Kuesioner Uji</span>
+          <span id="feedback-badge" class="count-chip tabular">0/5</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Inline Error / Notice Banner -->
+    <div id="alert-banner" class="alert-banner" role="alert" hidden></div>
+
+    <!-- Central Rehearsal Stage (Teleprompter Sheet) -->
+    <main class="stage-wrap">
+      <section class="stage-sheet" aria-label="Panggung latihan dan transkrip real-time">
+        <!-- Speaking Prompt Strip -->
+        <div class="stage-prompt">
+          <div class="prompt-body">
+            <span id="prompt-mode-label" class="prompt-mode-tag">Topik Presentasi</span>
+            <p id="prompt-text" class="prompt-text">Memuat topik latihan…</p>
+          </div>
+          <button type="button" id="btn-cycle-prompt" class="btn btn-quiet">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="23 4 23 10 17 10"/>
+              <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
+            </svg>
+            <span>Ganti Topik</span>
+          </button>
+        </div>
+
+        <!-- Teleprompter Transcript Surface -->
+        <div id="transcript-viewport" class="transcript-viewport" aria-live="polite" aria-label="Transkrip bicara langsung">
+          <div class="empty-stage">
+            <p class="empty-lead">Tekan <strong>Mulai Latihan</strong> dan bicaralah dengan tempo alami dalam Bahasa Indonesia.</p>
+            <p class="empty-desc">
+              Transkrip langsung akan mengalir di lembar ini—teks <strong>final</strong> berwarna tegas,
+              teks <em>parsial</em> masih menyesuaikan, dan kata pengisi disorot seperti stabilo kuning.
+            </p>
+          </div>
+        </div>
+
+        <!-- Stage Footer: Live Filler Chips & Transcript Legend -->
+        <div class="stage-meta">
+          <div id="filler-strip" class="filler-strip" aria-label="Rincian filler words terdeteksi">
+            <span class="filler-strip-empty">Belum ada filler words terdeteksi (target: kayak, gitu, jadi, sebenernya, apa namanya).</span>
+          </div>
+
+          <div class="stage-legend">
+            <span id="word-count-badge" class="word-count tabular">0 kata</span>
+            <span class="legend-sep" aria-hidden="true">/</span>
+            <span class="legend-item"><span class="swatch swatch-final" aria-hidden="true"></span>Final</span>
+            <span class="legend-item"><span class="swatch swatch-partial" aria-hidden="true"></span>Parsial</span>
+            <span class="legend-item"><span class="swatch swatch-filler" aria-hidden="true"></span>Filler</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Unified Live Cue Dock -->
+      <section class="cue-dock" aria-label="Kontrol sesi dan indikator bicara real-time">
+        <!-- Transport & Session Actions -->
+        <div class="dock-transport">
+          <button type="button" id="btn-toggle" class="btn btn-record" data-recording="false">
+            <span class="record-glyph" aria-hidden="true"></span>
+            <span id="btn-toggle-label">Mulai Latihan</span>
+          </button>
+
+          <button type="button" id="btn-reset" class="btn btn-quiet" title="Bersihkan sesi saat ini">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+              <path d="M3 3v5h5"/>
+            </svg>
+            <span>Reset</span>
+          </button>
+
+          <div class="session-exports" role="group" aria-label="Ringkasan dan ekspor sesi">
+            <button type="button" id="btn-summary" class="btn btn-quiet" disabled>Ringkasan</button>
+            <button type="button" id="btn-export-txt" class="btn btn-quiet" disabled>.TXT</button>
+            <button type="button" id="btn-export-json" class="btn btn-quiet" disabled>.JSON</button>
+          </div>
+        </div>
+
+        <!-- Compact Scannable Cue Metrics -->
+        <div class="dock-cues">
+          <!-- Pace Rhythm Cue -->
+          <div class="cue-unit cue-pace">
+            <div class="cue-top">
+              <span class="cue-label">Tempo</span>
+              <span id="kpi-pace-badge" class="pace-badge" data-zone="insufficient">Menunggu</span>
+            </div>
+            <div class="cue-main">
+              <span id="kpi-wpm" class="cue-num tabular">0</span>
+              <span class="cue-unit-label">WPM</span>
+              <span id="kpi-wpm-sub" class="cue-sub tabular">Sesi 0</span>
+            </div>
+            <div class="pace-ribbon" aria-hidden="true" title="Zona tempo Bahasa Indonesia: <110 Lambat, 110–150 Ideal, >150 Cepat">
+              <span class="ribbon-seg seg-slow"></span>
+              <span class="ribbon-seg seg-ideal"></span>
+              <span class="ribbon-seg seg-fast"></span>
+              <span id="pace-marker" class="pace-marker" data-active="false"></span>
+            </div>
+          </div>
+
+          <!-- Filler Words Cue -->
+          <div class="cue-unit cue-filler">
+            <div class="cue-top">
+              <span class="cue-label">Filler Words</span>
+              <span id="kpi-fillers-pct" class="cue-pill tabular" data-level="clean">0.0%</span>
+            </div>
+            <div class="cue-main">
+              <span id="kpi-fillers" class="cue-num tabular">0</span>
+              <span class="cue-unit-label">kali</span>
+            </div>
+            <div id="kpi-fillers-top" class="cue-sub cue-ellipsis">Belum ada terdeteksi</div>
+          </div>
+
+          <!-- Timer, Mic Gate & Local ASR Telemetry -->
+          <div class="cue-unit cue-studio">
+            <div class="cue-top">
+              <span class="cue-label">Durasi &amp; Mic</span>
+              <span id="kpi-latency" class="telemetry-chip tabular" title="Latensi inferensi terakhir dan Real-Time Factor (RTF)">0.00 s · 0.00x</span>
+            </div>
+            <div class="cue-main">
+              <span id="kpi-duration" class="cue-num tabular">00:00</span>
+              <span id="kpi-mic-sub" class="cue-sub tabular">Aktif 00:00</span>
+            </div>
+            <div class="mic-meter-wrap" aria-label="Level energi mikrofon">
+              <div id="mic-meter-fill" class="mic-meter-fill"></div>
+              <div id="mic-threshold-mark" class="mic-threshold-mark" title="Ambang batas Energy Gate"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Studio Footer -->
+    <footer class="studio-footer">
+      <span id="footer-model" class="footer-model tabular">Model lokal: memuat konfigurasi…</span>
+      <span class="footer-guide">Alur uji LO-3: Task 1 Wawancara → Task 2 Presentasi → Kuesioner Uji</span>
+    </footer>
+  </div>
+
+  <!-- Dialog 1: Pengaturan (Filler Words & RMS Energy Gate) -->
+  <dialog id="settings-dialog" closedby="any" aria-labelledby="settings-title">
+    <div class="dialog-shell">
+      <div class="dialog-header">
+        <div>
+          <h1 id="settings-title" class="dialog-title">Pengaturan Latihan</h1>
+          <p class="dialog-sub">Sesuaikan daftar filler words Bahasa Indonesia dan sensitivitas mikrofon lokal.</p>
+        </div>
+        <button type="button" class="icon-close" data-close-dialog="settings-dialog" aria-label="Tutup pengaturan">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"/>
+            <line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+
+      <form id="settings-form" class="dialog-body">
+        <div class="field">
+          <label for="input-fillers">Daftar Filler Words Bahasa Indonesia</label>
+          <span id="fillers-hint" class="hint">Pisahkan dengan koma atau baris baru. Mendukung kata tunggal dan frasa multi-kata.</span>
+          <textarea id="input-fillers" rows="5" aria-describedby="fillers-hint" autofocus></textarea>
+        </div>
+
+        <div class="field">
+          <div class="slider-label-row">
+            <label for="input-rms">Ambang Batas Energy Gate (RMS)</label>
+            <strong id="rms-value-display" class="rms-readout tabular">0.016</strong>
+          </div>
+          <span id="rms-hint" class="hint">Naikkan sedikit jika ada suara kipas/AC; turunkan jika mikrofon terasa pelan.</span>
+          <input
+            type="range"
+            id="input-rms"
+            min="0.005"
+            max="0.050"
+            step="0.001"
+            value="0.016"
+            aria-describedby="rms-hint"
+            aria-valuetext="0.016 RMS"
+          >
+          <div class="slider-scale" aria-hidden="true">
+            <span>Sensitif (0.005)</span>
+            <span>Standar (0.016)</span>
+            <span>Ruangan Bising (0.050)</span>
+          </div>
+        </div>
+
+        <div class="dialog-actions">
+          <button type="button" id="btn-restore-defaults" class="btn btn-quiet">Kembalikan Default</button>
+          <div class="dialog-actions-right">
+            <button type="button" id="btn-cancel-settings" class="btn btn-ghost">Batal</button>
+            <button type="submit" class="btn btn-primary">Simpan Perubahan</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- Dialog 2: Ringkasan Pasca-Sesi -->
+  <dialog id="summary-dialog" closedby="any" aria-labelledby="summary-title">
+    <div class="dialog-shell dialog-wide">
+      <div class="dialog-header">
+        <div>
+          <h1 id="summary-title" class="dialog-title">Ringkasan Sesi Latihan</h1>
+          <p id="summary-meta" class="dialog-sub"></p>
+        </div>
+        <button type="button" class="icon-close" data-close-dialog="summary-dialog" aria-label="Tutup ringkasan">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"/>
+            <line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="dialog-body">
+        <div class="summary-metrics">
+          <div class="summary-item">
+            <span class="summary-label">Kecepatan Rata-rata</span>
+            <strong id="sum-wpm" class="summary-val tabular">0 WPM</strong>
+            <span id="sum-wpm-detail" class="summary-sub"></span>
+          </div>
+          <div class="summary-item">
+            <span class="summary-label">Total Kata &amp; Durasi</span>
+            <strong id="sum-words" class="summary-val tabular">0 kata</strong>
+            <span id="sum-duration-detail" class="summary-sub"></span>
+          </div>
+          <div class="summary-item">
+            <span class="summary-label">Filler Words</span>
+            <strong id="sum-fillers" class="summary-val tabular">0 kali</strong>
+            <span id="sum-fillers-detail" class="summary-sub"></span>
+          </div>
+          <div class="summary-item">
+            <span class="summary-label">Performa ASR Lokal</span>
+            <strong id="sum-latency" class="summary-val tabular">0.00 s</strong>
+            <span id="sum-latency-detail" class="summary-sub"></span>
+          </div>
+        </div>
+
+        <div class="coaching-note">
+          <h2 class="coaching-heading">Catatan Latihan</h2>
+          <p id="sum-coaching"></p>
+        </div>
+
+        <div class="dialog-actions">
+          <div class="dialog-actions-left">
+            <button type="button" id="btn-sum-txt" class="btn btn-ghost">Unduh .TXT</button>
+            <button type="button" id="btn-sum-json" class="btn btn-ghost">Unduh .JSON</button>
+            <button type="button" id="btn-sum-feedback" class="btn btn-outline">Isi Kuesioner Uji</button>
+          </div>
+          <button type="button" class="btn btn-primary" data-close-dialog="summary-dialog" autofocus>Selesai</button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Dialog 3: Kuesioner User Testing Terintegrasi (LO-3) -->
+  <dialog id="feedback-dialog" closedby="closerequest" aria-labelledby="feedback-title">
+    <div class="dialog-shell dialog-wide">
+      <div class="dialog-header">
+        <div>
+          <h1 id="feedback-title" class="dialog-title">Kuesioner User Testing (LO-3)</h1>
+          <p class="dialog-sub">
+            Diisi oleh partisipan mahasiswa setelah mencoba Task 1 (Wawancara) dan Task 2 (Presentasi).
+          </p>
+        </div>
+        <button type="button" class="icon-close" data-close-dialog="feedback-dialog" aria-label="Tutup kuesioner">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"/>
+            <line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+
+      <form id="feedback-form" class="dialog-body" novalidate>
+        <div class="form-row-3">
+          <div class="field">
+            <label for="fb-major">Program Studi / Jurusan *</label>
+            <span id="fb-major-hint" class="hint">Contoh: Computer Science</span>
+            <input
+              type="text"
+              id="fb-major"
+              name="major"
+              required
+              minlength="2"
+              maxlength="120"
+              aria-describedby="fb-major-hint"
+              data-error="fb-major-err"
+              autofocus
+            >
+            <div id="fb-major-err" class="error-msg">
+              <span role="img" aria-label="Error" class="err-icon">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="10"/>
+                  <line x1="12" y1="8" x2="12" y2="12"/>
+                  <line x1="12" y1="16" x2="12.01" y2="16"/>
+                </svg>
+              </span>
+              <span>Isi program studi Anda minimal 2 karakter.</span>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="fb-semester">Semester *</label>
+            <span id="fb-sem-hint" class="hint">Contoh: 5 atau 6</span>
+            <input
+              type="text"
+              id="fb-semester"
+              name="semester"
+              required
+              minlength="1"
+              maxlength="20"
+              aria-describedby="fb-sem-hint"
+              data-error="fb-sem-err"
+            >
+            <div id="fb-sem-err" class="error-msg">
+              <span role="img" aria-label="Error" class="err-icon">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="10"/>
+                  <line x1="12" y1="8" x2="12" y2="12"/>
+                  <line x1="12" y1="16" x2="12.01" y2="16"/>
+                </svg>
+              </span>
+              <span>Masukkan semester saat ini.</span>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="fb-env">Lingkungan Saat Uji *</label>
+            <span id="fb-env-hint" class="hint">Kondisi suara ruangan</span>
+            <select id="fb-env" name="environment" required aria-describedby="fb-env-hint">
+              <option value="Ruangan Tenang">Ruangan Tenang</option>
+              <option value="Ada Kebisingan Ringan (AC/Kipas)">Ada Kebisingan Ringan (AC/Kipas)</option>
+              <option value="Cukup Ramai (Kafe/Kampus)">Cukup Ramai (Kafe/Kampus)</option>
+            </select>
+          </div>
+        </div>
+
+        <fieldset class="likert-fieldset">
+          <legend>Penilaian Kuantitatif (1 = Sangat Buruk · 5 = Sangat Baik)</legend>
+          <div id="likert-rows" class="likert-rows"></div>
+          <div id="fb-likert-err" class="error-msg" hidden>
+            <span role="img" aria-label="Error" class="err-icon">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="10"/>
+                <line x1="12" y1="8" x2="12" y2="12"/>
+                <line x1="12" y1="16" x2="12.01" y2="16"/>
+              </svg>
+            </span>
+            <span>Pilih skor 1 sampai 5 untuk kelima aspek penilaian di atas.</span>
+          </div>
+        </fieldset>
+
+        <div class="field">
+          <label for="fb-useful">1. Fitur mana yang paling membantu saat berlatih berbicara? *</label>
+          <textarea
+            id="fb-useful"
+            name="useful_features"
+            rows="2"
+            required
+            minlength="2"
+            data-error="fb-useful-err"
+            placeholder="Misal: indikator tempo WPM dan sorotan filler words langsung…"
+          ></textarea>
+          <div id="fb-useful-err" class="error-msg">
+            <span role="img" aria-label="Error" class="err-icon">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="10"/>
+                <line x1="12" y1="8" x2="12" y2="12"/>
+                <line x1="12" y1="16" x2="12.01" y2="16"/>
+              </svg>
+            </span>
+            <span>Tuliskan singkat bagian yang paling membantu (minimal 2 karakter).</span>
+          </div>
+        </div>
+
+        <div class="form-row-2">
+          <div class="field">
+            <label for="fb-recog">2. Kata atau istilah yang sering salah ditranskrip</label>
+            <textarea id="fb-recog" name="recognition_problems" rows="2" placeholder="Misal: istilah bahasa Inggris seperti backend atau latency…"></textarea>
+          </div>
+          <div class="field">
+            <label for="fb-latency">3. Pengalaman terhadap jeda / responsivitas transkrip</label>
+            <textarea id="fb-latency" name="latency_problems" rows="2" placeholder="Misal: cukup cepat atau sedikit jeda saat bicara panjang…"></textarea>
+          </div>
+        </div>
+
+        <div class="form-row-2">
+          <div class="field">
+            <label for="fb-usability">4. Kendala tampilan atau alur yang membingungkan</label>
+            <textarea id="fb-usability" name="usability_issues" rows="2" placeholder="Tulis '-' jika tidak ada kendala."></textarea>
+          </div>
+          <div class="field">
+            <label for="fb-missing">5. Fitur yang masih kurang dan saran perbaikan</label>
+            <textarea id="fb-missing" name="missing_features_and_suggestions" rows="2" placeholder="Misal: riwayat sesi sebelumnya atau playback rekaman…"></textarea>
+          </div>
+        </div>
+
+        <div id="feedback-status" class="feedback-status" role="status" aria-live="polite"></div>
+
+        <div class="dialog-actions">
+          <span class="hint">Tersimpan otomatis ke <code>docs/user_testing/user_testing_results.csv</code>.</span>
+          <div class="dialog-actions-right">
+            <button type="button" id="btn-cancel-feedback" class="btn btn-ghost">Batal</button>
+            <button type="submit" id="btn-submit-feedback" class="btn btn-primary">Kirim Penilaian</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </dialog>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
